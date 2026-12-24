@@ -59,8 +59,7 @@ class Robot:
         if remaining_valid_time <= 0:
             return  # discard stale command (keep in mind ws events always arive in order)
 
-        if self._failsafe_call_later is not None:
-            self._failsafe_call_later.cancel()
+        self._cancel_failsafe()
 
         loop = asyncio.get_running_loop()
         self._failsafe_call_later = loop.call_later(remaining_valid_time / 1e9, self.failsafe)
@@ -75,7 +74,15 @@ class Robot:
         for wheel, speed in zip(self._wheels, action['wheel_powers']):
             wheel.value = speed
 
+    def _cancel_failsafe(self):
+        if self._failsafe_call_later is None: return
+
+        self._failsafe_call_later.cancel()
+        self._failsafe_call_later = None
+
     def stop(self):
+        self._cancel_failsafe()
+
         print("Robot Stopped")
 
         for wheel in self._wheels:
@@ -83,4 +90,5 @@ class Robot:
 
     def failsafe(self):
         print("Failsafe Triggered")
+        self._failsafe_call_later = None
         self.stop()
