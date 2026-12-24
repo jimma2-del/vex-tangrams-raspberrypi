@@ -14,7 +14,7 @@ class Robot:
             # time.monotonic_ns() on robot at receive time vs.
             # time.monotonic_ns() on server at send time (includes network latency)
 
-        self._failsafe_call_later = None # asyncio loop.call_later on self.stop after action expires
+        self._failsafe_call_later = None # asyncio loop.call_later on self.failsafe after action expires
 
         self._wheels = (
             Motor(forward=5, backward=6),
@@ -63,18 +63,24 @@ class Robot:
             self._failsafe_call_later.cancel()
 
         loop = asyncio.get_running_loop()
-        self._failsafe_call_later = loop.call_later(remaining_valid_time / 1e9, self.stop)
+        self._failsafe_call_later = loop.call_later(remaining_valid_time / 1e9, self.failsafe)
 
         ## Set the actual action
         self._set_action(action)  
 
     def _set_action(self, action):
-        print(action)
+        print("Action:", action)
 
         # set wheel speeds
         for wheel, speed in zip(self._wheels, action['wheel_speeds']):
             wheel.value = speed
 
     def stop(self):
+        print("Robot Stopped")
+
         for wheel in self._wheels:
             wheel.stop()
+
+    def failsafe(self):
+        print("Failsafe Triggered")
+        self.stop()
