@@ -28,7 +28,7 @@ class Robot:
     def set_action(self, action):
         ## Ignore invalid actions
 
-        if not isinstance(action, dict) or type(action.get('time')) is not int:
+        if not isinstance(action, dict) or type(action.get('timestamp_ns')) is not int:
             return print("Invalid action: expected an integer timestamp")
 
         speeds = action.get('wheel_powers')
@@ -44,7 +44,7 @@ class Robot:
 
         cur_cycle = time.monotonic_ns() 
 
-        cur_clock_offset = cur_cycle - action['time']
+        cur_clock_offset = cur_cycle - action['timestamp_ns']
 
         if self._server_clock_offset is None:
             self._server_clock_offset = cur_clock_offset
@@ -53,7 +53,7 @@ class Robot:
         if cur_clock_offset < self._server_clock_offset:
             self._server_clock_offset = cur_clock_offset
 
-        sent_cycle = action["time"] + self._server_clock_offset
+        sent_cycle = action["timestamp_ns"] + self._server_clock_offset
         remaining_valid_time = self.FAILSAFE_NS - (cur_cycle - sent_cycle)
 
         if remaining_valid_time <= 0:
