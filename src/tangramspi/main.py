@@ -8,21 +8,24 @@ from .robot import Robot
 import os
 from dotenv import load_dotenv
 
-load_dotenv()
-ID = os.getenv("ID")
-HOSTNAME = os.getenv("HOSTNAME")
-PORT = os.getenv("PORT", default=8000)
+async def main():
+    load_dotenv()
+    robot_id = os.environ["ID"]
+    hostname = os.environ["HOSTNAME"]
+    port = os.getenv("PORT", default=8000)
 
-URI = f"ws://{HOSTNAME}:{PORT}/robots/ws/{ID}"
+    uri = f"ws://{hostname}:{port}/robots/ws/{robot_id}"
 
-robot = Robot(ID)
+    robot = Robot(robot_id)
 
-async def handle_websocket():
+    await handle_websocket(uri, robot)
+
+async def handle_websocket(uri, robot):
     while True:
         try:
             print("Connecting to server...")
 
-            async with websockets.connect(URI) as ws:
+            async with websockets.connect(uri) as ws:
                 robot.reset_clock_offset() # server may have rebooted since the last connection
                 print("Connected!")
         
@@ -41,5 +44,3 @@ async def handle_websocket():
             robot.stop()
             
         await asyncio.sleep(3)
-
-asyncio.run(handle_websocket())
