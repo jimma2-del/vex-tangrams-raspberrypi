@@ -31,7 +31,7 @@ class Robot:
         if not isinstance(action, dict) or type(action.get('time')) is not int:
             return print("Invalid action: expected an integer timestamp")
 
-        speeds = action.get('wheel_speeds')
+        speeds = action.get('wheel_powers')
 
         if not isinstance(speeds, list) or len(speeds) != len(self._wheels):
             return print(f"Invalid action: expected {len(self._wheels)} wheel speeds")
@@ -69,10 +69,10 @@ class Robot:
         self._set_action(action)  
 
     def _set_action(self, action):
-        print("Action:", action)
+        print("Action:", action['wheel_powers'])
 
-        # set wheel speeds
-        for wheel, speed in zip(self._wheels, action['wheel_speeds']):
+        # set wheel powers
+        for wheel, speed in zip(self._wheels, action['wheel_powers']):
             wheel.value = speed
 
     def stop(self):
